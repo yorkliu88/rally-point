@@ -1,9 +1,9 @@
 // What hosts do around the calendar: switch events and pick whose time to add; the master also makes
 // and deletes events, and adds, picks and removes hosts.
-import { page } from './model.js?v=20261220082246';
-import { go, save } from './sync.js?v=20261220082246';
-import { $, copy } from './dom.js?v=20261220082246';
-import { menus } from './menus.js?v=20261220082246';
+import { page } from './model.js?v=20261220093602';
+import { go, save } from './sync.js?v=20261220093602';
+import { $, copy } from './dom.js?v=20261220093602';
+import { menus } from './menus.js?v=20261220093602';
 
 const focus = (selector) => document.querySelector(selector)?.focus({ preventScroll: true });
 const PICKED = (event) => `rally-point-player-${event}`;
@@ -77,6 +77,7 @@ export function hostTyped(id) { if (id === 'hn') addToList(); else addInSettings
 export function hostingButton(b) {
   const { ui } = page, z = b.dataset;
   if (b.id === 'inf') menu('help');
+  else if (b.id === 'out') page.signOut();
   else if (b.id === 'evb') menu('events');
   else if (z.ev) { closeMenu(); go(Number(z.ev)); }
   else if (b.id === 'newev') { closeMenu(); newEvent(); }

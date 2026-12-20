@@ -1,16 +1,17 @@
 // Start-up: who you are (the key in your link), the way in, and drawing what the database sends.
-import { call, keyFrom } from './api.js?v=20261220082246';
-import { clampD, draft, freshUi, fromState, mine, page, wk } from './model.js?v=20261220082246';
-import { start } from './sync.js?v=20261220082246';
-import { $ } from './dom.js?v=20261220082246';
-import { lastPicked } from './hosting.js?v=20261220082246';
-import { clear, hint, redraw, settings } from './view.js?v=20261220082246';
-import { busy, goHome, listen, show } from './input.js?v=20261220082246';
+import { call, keyFrom } from './api.js?v=20261220093602';
+import { span, unIso } from './time.js?v=20261220093602';
+import { clampD, draft, freshUi, fromState, mine, page, wk } from './model.js?v=20261220093602';
+import { start } from './sync.js?v=20261220093602';
+import { $, esc } from './dom.js?v=20261220093602';
+import { lastPicked } from './hosting.js?v=20261220093602';
+import { clear, hint, redraw, settings } from './view.js?v=20261220093602';
+import { busy, goHome, listen, show } from './input.js?v=20261220093602';
 
 // One per link, so a device can hold two hosts' links
 const SESSION = () => `rally-point-session-${key.slice(0, 8)}`;
 // Some browsers keep nothing (private windows): then the host signs in on every visit
-const kept = { get: () => { try { return localStorage.getItem(SESSION()); } catch { return null; } }, set: (v) => { try { localStorage.setItem(SESSION(), v); } catch { /* not kept */ } } };
+const kept = { get: () => { try { return localStorage.getItem(SESSION()); } catch { return null; } }, set: (v) => { try { localStorage.setItem(SESSION(), v); } catch { /* not kept */ } }, drop: () => { try { localStorage.removeItem(SESSION()); } catch { /* not kept */ } } };
 let key, session;
 
 // ---- Before you're in ----
@@ -19,20 +20,34 @@ const GATE = { loading: 'Loading…', down: "Can't reach the sign-up list. Tryin
 const WHY = { wrong: "That's not the password.", wait: 'Too many tries. Wait 15 minutes.', short: 'Type a password.', exists: 'A password is already set.', offline: "Can't reach the sign-up list. Try again." };
 let choosing = false;
 
-function onGate(why) {
+const bullets = (list) => `<ul>${list.map((x) => `<li>${x}</li>`).join('')}</ul>`;
+/** Above the password: whose link this is, what they host, what they can do, and why there's a password. */
+function welcome({ name, master, by, events }) {
+  const n = esc(name), who = esc(by), theirs = events.length ? `<p class="evt">${events.map((e) => `<b>${esc(e.title)}</b>, ${span(unIso(e.first), unIso(e.last))}`).join('<br>')}</p>` : '';
+  if (!choosing) return `<h1>Hi, ${n}</h1><p>This is your private link to ${master ? 'run Rally Point.' : events.length ? 'host:' : 'host.'}</p>${theirs}<p>Type your password to open it.</p>`;
+  return `<h1>Welcome, ${n}</h1>${master ? '' : theirs ? `<p>${who} asked you to host:</p>${theirs}` : `<p>${who} made you a host. Your event shows here once ${who} gives you one.</p>`}
+    <p>This is your private link to run ${master ? 'Rally Point' : events.length > 1 ? 'them' : 'it'}. With it you can:</p>
+    ${bullets(master ? ['Make events and choose who hosts each one', 'Do everything a host can, in any event'] : ['Set the dates and open hours', 'Add players and send each one a link to sign up', 'See who’s coming and how many courts to book'])}
+    <h2>Choose a password</h2><p>So only you can change ${master ? 'things' : events.length > 1 ? 'the events' : 'the event'}, even if this link gets forwarded. Any length is fine. You type it once on each device.</p>`;
+}
+
+function onGate(why, s) {
   if (page.st) { page.g = null; clear(); }
   const asks = why === 'new' || why === 'password';
   $('gate').hidden = asks;
   $('pass').hidden = !asks;
   if (!asks) { $('gate').innerHTML = `<p>${GATE[why]}</p>`; return; }
   choosing = why === 'new';
-  $('p-l').textContent = choosing ? 'Choose a host password' : 'Host password';
+  $('p-top').innerHTML = welcome(s);
+  $('p-lost').textContent = choosing || s.master ? '' : `Forgot it? Ask ${s.by} for a reset.`;
+  $('p-say').textContent = '';
   $('p-again').hidden = !choosing;
   $('p-2').required = choosing;
   $('p-1').autocomplete = choosing ? 'new-password' : 'current-password';
   $('p-go').textContent = choosing ? 'Save' : 'Sign in';
   $('p-1').value = $('p-2').value = '';
-  $('p-1').focus();
+  if (!choosing) $('p-1').focus(); // a keyboard would cover what a newcomer should read first
+  else scrollTo(0, 0);
 }
 
 $('pass').addEventListener('submit', async (e) => {
@@ -44,7 +59,7 @@ $('pass').addEventListener('submit', async (e) => {
   $('p-go').disabled = true;
   const r = await call('rp_password', { p_key: key, p_password: password, p_new: choosing }).catch((x) => x);
   $('p-go').disabled = false;
-  if (r.why === 'exists') onGate('password');
+  if (r.why === 'exists') begin(); // chosen on another device meanwhile
   if (!r.ok) return say(WHY[r.why] ?? WHY.offline);
   kept.set(session = r.session);
   begin();
@@ -92,6 +107,9 @@ function onState(s) {
 }
 
 const onSaid = (text) => { page.said = text; if (page.st) hint(); };
+
+/** Forgets the password on this device. */
+page.signOut = () => { kept.drop(); location.reload(); };
 
 function begin() { start({ key, session, onState, onGate, onSaid, dragging: busy }); }
 

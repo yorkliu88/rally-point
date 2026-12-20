@@ -1,8 +1,8 @@
 // Draws what hosts have around the calendar: the events under the title, the master's Hosts list, whose
 // time is being added, an event's host in Settings, and (for everyone) the i that explains the page.
-import { span } from './time.js?v=20261220082246';
-import { ME, page } from './model.js?v=20261220082246';
-import { $, esc, fingers, many, phone, put } from './dom.js?v=20261220082246';
+import { span } from './time.js?v=20261220093602';
+import { ME, page } from './model.js?v=20261220093602';
+import { $, esc, fingers, many, phone, put } from './dom.js?v=20261220093602';
 
 const option = (value, text) => `<option value="${value}">${esc(text)}</option>`;
 /** Fills a drop-down and picks one, without closing it if it's open and nothing changed. */
@@ -73,11 +73,12 @@ function words() {
     ['Courts', 'Shows how many courts are needed and when. Book them, then mark them here.'],
     ['Open, Locked', 'Locked means players can’t change anything. You still can.'],
     ['Settings', 'Title, dates and calendar hours.']];
-  if (!st.master) return `<h2>Host</h2><p>Runs this event: adds players, sets the hours and reserves courts.</p>${list([...(hasEvents() ? [['Your events', 'The arrow by the title switches between them.']] : []), ...run])}`;
+  const out = '<div class="out"><button id="out">Sign out</button><span>This device asks for your password again. Nothing else changes.</span></div>';
+  if (!st.master) return `<h2>Host</h2><p>Runs this event: adds players, sets the hours and reserves courts.</p>${list([...(hasEvents() ? [['Your events', 'The arrow by the title switches between them.']] : []), ...run])}${out}`;
   return `<h2>Master</h2><p>Sees every event and picks who hosts each one.</p>${list([
     ['Events', 'The arrow by the title switches events. New event is there too.'],
     ['Hosts', 'Pick or add an event’s host in its Settings, then copy their link and send it to them. The arrow by the title lists all hosts.'],
-    ['Delete', 'At the bottom of an event’s Settings.']])}<h3>In any event, the same as a host</h3>${list(run)}`;
+    ['Delete', 'At the bottom of an event’s Settings.']])}<h3>In any event, the same as a host</h3>${list(run)}${out}`;
 }
 function help() {
   const open = page.ui.menu === 'help';

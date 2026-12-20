@@ -1,14 +1,16 @@
 // Keeps the page and the database together. A change shows at once and is saved behind it, one at a
 // time; if it can't be saved, the page goes back to what the database last said. Other people's
 // changes wait until your own are saved and your drag is over.
-import { call, live } from './api.js?v=20261220082246';
+import { call, live } from './api.js?v=20261220093602';
 
 const SAID = {
-  locked: 'Sign-ups are locked. No more changes.', closed: "That time isn't open.", past: 'That day is over.',
+  locked: 'Not saved. Sign-ups are locked.', closed: "Not saved. That time isn't open.", past: 'Not saved. That day is over.',
   gone: "That event isn't yours any more.",
   bad: 'Not saved. Check your connection.', offline: 'Not saved. Check your connection.',
 };
-const DOWN = "Can't reach the sign-up list. Trying again.";
+const DOWN = "Can't reach the sign-up list. Trying again.", WERE = 'Not saved. Sign-ups were locked.';
+// These end everything that was waiting; any other refusal is about that one change
+const ENDS = ['offline', 'link', 'sign-in', 'gone'];
 
 // These two answer with another event than the one they were sent for
 const MOVES = ['rp_new_event', 'rp_delete_event'];
@@ -16,12 +18,13 @@ const eventOf = (s) => s?.event?.id ?? null;
 
 // event: the one the page should be on; `shown` is what it is on. Players have only one, with no number (null).
 let me, on, event, line, queue, saving, changed, newest, shown, said, over = true;
+let lost = new Set(), lostAt = 0; // the changes "Not saved" is about
 let looking, again, lookTimer, lookedAt, minute, pumpTimer;
 
 /**
  * key, session   who is asking
  * onState(s)     draw this (first load, others' changes, or going back after a failed save)
- * onGate(why)    'loading', 'down', 'none' (no such link), 'new' or 'password' (a host), 'empty' (a host with no event)
+ * onGate(why, s) 'loading', 'down', 'none' (no such link), 'new' or 'password' (a host; s says whose link), 'empty' (a host with no event)
  * onSaid(text)   one line for the person, '' to clear it
  * dragging()     true while nothing may be redrawn
  * Returns a function that stops everything.
@@ -30,7 +33,7 @@ export function start({ key, session, ...handlers }) {
   me = { p_key: key, p_session: session };
   on = handlers;
   queue = []; saving = changed = looking = again = over = false;
-  event = newest = shown = null; said = ''; lookedAt = -Infinity; line = null;
+  event = newest = shown = null; said = ''; lost.clear(); lookedAt = -Infinity; line = null;
   if (!key) { over = true; on.onGate('none'); return () => {}; }
   on.onGate('loading');
   document.addEventListener('visibilitychange', back);
@@ -51,12 +54,15 @@ function stop() {
 }
 function back() { if (document.visibilityState === 'visible') { line?.wake(); refresh(); } }
 const say = (text) => { if (text !== said) on.onSaid(said = text); };
-function gate(why) { stop(); on.onGate(why); }
+/** "Not saved" stays through other changes, until each lost one is tried again or 8 seconds have passed. */
+function trying(target) { lost.delete(target); if (!lost.size || Date.now() - lostAt > 8000) { lost.clear(); say(''); } }
+function gate(why, s) { stop(); on.onGate(why, s); }
 
 /** Hosts: show another of your events. */
 export function go(id) {
   if (over || id === event) return;
   event = id;
+  lost.clear();
   say('');
   clearTimeout(lookTimer);
   lookTimer = null; lookedAt = -Infinity;
@@ -78,13 +84,13 @@ async function look() {
   looking = false;
   if (asked !== event) return refresh(); // switched meanwhile
   if (!s) {
-    if (!shown) on.onGate('down'); else if (said !== SAID.offline) say(DOWN);
+    if (!shown) on.onGate('down'); else if (!lost.size) say(DOWN);
     lookedAt = Date.now() + 4000; // try again in 5 seconds
     return refresh();
   }
-  if (s.who === 'none' || s.need) return gate(s.need ?? 'none');
-  // "Not saved" stays until the next save: that change is still gone, even if the connection is back
-  if (said === DOWN || (said === SAID.locked && !s.event?.locked)) say('');
+  if (s.who === 'none' || s.need) return gate(s.need ?? 'none', s);
+  // "Not saved" stays: that change is still gone, even if the connection is back or sign-ups are open again
+  if (said === DOWN) say(''); else if (said === SAID.locked && !s.event?.locked) say(WERE);
   line ??= live(refresh, refresh);
   event = eventOf(s); // the one asked for, unless it's gone
   if (s.event) take(s); else { newest = shown = null; on.onGate('empty'); }
@@ -111,7 +117,7 @@ export function save(what, fn, args, wait = 0) {
   if (over) return Promise.resolve(null);
   const p_event = eventOf(shown), target = `${p_event}/${what}`; // the event on the page, even if another is on its way
   changed = true;
-  say('');
+  trying(target);
   return new Promise((done) => {
     const old = queue.find((j) => j.target === target);
     const job = { target, fn, done, at: Date.now() + wait, args: { p_event, ...args, ...(old && args.p && { p: { ...old.args.p, ...args.p } }) } };
@@ -131,14 +137,16 @@ async function pump() {
   if (mine !== me || over) return job.done(null);
   saving = false;
   if (why) {
-    for (const j of queue.splice(0)) j.done(null);
-    job.done(null);
+    const gone = [job, ...(ENDS.includes(why) ? queue.splice(0) : [])];
+    for (const j of gone) { lost.add(j.target); j.done(null); }
+    lostAt = Date.now();
     if (why === 'link') return gate('none');
-    if (why === 'sign-in') return gate('password');
+    if (why === 'sign-in') { lookedAt = -Infinity; return refresh(); } // the answer says what to ask for, and whose link this is
     if (why === 'gone') event = null; // whichever is next
     settle();
     say(SAID[why]);
-    return refresh();
+    refresh();
+    return pump();
   }
   if (MOVES.includes(job.fn)) event = eventOf(s);
   if (eventOf(s) === event) take(s); else refresh();

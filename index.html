@@ -9,8 +9,8 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="./style.css?v=20261220082246">
-<script type="module" src="./app.js?v=20261220082246"></script>
+<link rel="stylesheet" href="./style.css?v=20261220093602">
+<script type="module" src="./app.js?v=20261220093602"></script>
 </head>
 <body>
 <section id="gate" role="status"><p>Loading…</p></section>
@@ -18,10 +18,12 @@
 
 <form id="pass" hidden>
   <input type="text" autocomplete="username" value="Rally Point host" hidden>
-  <label><span id="p-l"></span><input type="password" id="p-1" required></label>
+  <div id="p-top"></div>
+  <label>Password<input type="password" id="p-1" required></label>
   <label id="p-again">Type it again<input type="password" id="p-2" autocomplete="new-password"></label>
   <button id="p-go"></button>
   <p id="p-say" role="alert"></p>
+  <p id="p-lost" class="mut"></p>
 </form>
 
 <main hidden>

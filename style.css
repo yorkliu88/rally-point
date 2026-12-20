@@ -841,8 +841,48 @@ h3 .a {
 #pass {
   display: grid;
   gap: 14px;
-  margin-top: 14vh;
+  max-width: 480px;
+  margin-top: min(9vh, 80px);
+  padding-bottom: 32px;
   text-align: left;
+}
+#p-top {
+  font-size: 17px;
+}
+#p-top h1 {
+  margin: 0 0 8px;
+  font-size: 34px;
+  line-height: 1.15;
+}
+#p-top h2 {
+  margin: 22px 0 2px;
+  font-size: 20px;
+}
+#p-top ul {
+  margin: 4px 0 0;
+  padding-left: 22px;
+  list-style: disc;
+  color: inherit;
+  font: inherit;
+}
+@media (max-width:680px) {
+  #pass {
+    gap: 10px;
+    margin-top: 22px;
+  }
+  #p-top h2 {
+    margin-top: 14px;
+  }
+}
+#p-top p {
+  margin: 8px 0 0;
+  font-weight: 500;
+}
+#p-top .evt {
+  padding: 10px 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
 }
 #pass label {
   display: grid;
@@ -865,10 +905,29 @@ h3 .a {
   color: #fff;
   border-color: var(--head);
 }
-#pass p {
-  min-height: 1.45em;
+#p-say {
+  margin: 0;
   font-size: 16px;
   font-weight: 700;
+}
+#p-lost {
+  margin: 0;
+  font-size: 16px;
+}
+#p-say:empty,
+#p-lost:empty {
+  display: none;
+}
+.out {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.out button {
+  flex: none;
 }
 
 /* ---- Fingers, iPad, iPhone ---- */

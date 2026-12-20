@@ -1,5 +1,5 @@
 // Talking to the database: the key in the link, one call at a time, and the live "changed" pings.
-import { DB } from './config.js?v=20261220082246';
+import { DB } from './config.js?v=20261220093602';
 
 const TOPIC = 'realtime:rally-point';
 const REFUSALS = ['link', 'sign-in', 'locked', 'past', 'closed', 'gone', 'bad'];

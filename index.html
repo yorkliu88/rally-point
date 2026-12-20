@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rally Point</title>
+<meta name="apple-mobile-web-app-title" content="Rally Point">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css?v=20261220080718">
+<script type="module" src="./app.js?v=20261220080718"></script>
+</head>
+<body>
+<section id="gate" role="status"><p>Loading…</p></section>
+<noscript>This page needs JavaScript.</noscript>
+
+<form id="pass" hidden>
+  <input type="text" autocomplete="username" value="Rally Point host" hidden>
+  <label><span id="p-l"></span><input type="password" id="p-1" required></label>
+  <label id="p-again">Type it again<input type="password" id="p-2" autocomplete="new-password"></label>
+  <button id="p-go"></button>
+  <p id="p-say" role="alert"></p>
+</form>
+
+<main hidden>
+  <header>
+    <div>
+      <div class="hd">
+        <div id="evw">
+          <h1 id="ttl"></h1>
+          <button id="evb" aria-label="Events" aria-expanded="false"><svg viewBox="0 0 12 8" width="14" height="10" aria-hidden="true"><path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div id="evs" hidden>
+            <div id="e-l"></div>
+            <section id="h-w" class="pl" aria-label="Hosts">
+              <div class="top"><h2>Hosts</h2><button id="h-done">Done</button></div>
+              <p class="mut">Each host has their own link. Pick an event’s host in its Settings.</p>
+              <div class="add"><input id="hn" placeholder="Host's name" aria-label="Add a host" autocomplete="off" maxlength="30"><button id="h-add">Add</button></div>
+              <p class="say" id="h-say" role="status"></p>
+              <ul id="h-l"></ul>
+            </section>
+          </div>
+        </div>
+        <p class="mut" id="when"></p>
+      </div>
+      <p class="mut" id="whose"></p>
+    </div>
+    <div id="rt">
+      <div class="row" id="adm">
+        <span class="mut">Sign-ups</span>
+        <div class="seg" role="group" aria-label="Sign-ups"><button data-lock="0">Open</button><button data-lock="1">Locked</button></div>
+        <button id="set">Settings</button>
+      </div>
+      <nav aria-label="Week"><button id="back" aria-label="Previous week">Prev</button><b id="wk"></b><button id="next" aria-label="Next week">Next</button></nav>
+    </div>
+    <button id="inf" aria-label="How it works" aria-expanded="false">i</button>
+    <section id="help" aria-label="How it works" hidden></section>
+  </header>
+
+  <div id="left">
+    <div class="row" id="bar">
+      <div class="seg" id="tools" role="group" aria-label="Host tools"><button data-m="me">Sign up</button><button data-m="open">Hours</button><button data-m="court">Courts</button><button data-m="who">Players</button></div>
+      <label id="fw">Player<select id="for"></select></label>
+      <p id="hint" role="status"></p>
+    </div>
+    <div class="cal" id="cal"></div>
+    <section class="card pl" id="people" aria-label="Players" hidden>
+      <div class="add"><input id="nm" placeholder="Name, or several with commas" aria-label="Add players" autocomplete="off" maxlength="400"><button id="add">Add</button></div>
+      <p class="say" id="say" role="status"></p>
+      <ul id="list"></ul>
+    </section>
+    <div id="key">
+      <p><span><i class="few"></i>Fewer than 4 going</span><span><i class="four"></i>4 or more going</span><span id="kc"><i class="gold"></i>Court Reservation</span></p>
+      <p id="ky"><span><i class="j"></i><em></em> is going</span><span><i class="a"></i><em></em> is a maybe</span></p>
+    </div>
+  </div>
+
+  <aside>
+    <section class="card" id="cfg" aria-label="Settings" hidden>
+      <div class="top"><h2>Settings</h2><button id="done">Done</button></div>
+      <div class="f">
+        <label class="wide">Title<input id="c-t" maxlength="40" autocomplete="off"></label>
+        <div class="wide" id="c-hl">
+          <label for="c-h">Host</label>
+          <select id="c-h"></select><button id="c-link">Copy link</button>
+          <span id="c-hs" role="status"></span>
+          <div id="c-new"><input id="c-hn" placeholder="Host's name" aria-label="New host's name" autocomplete="off" maxlength="30"><button id="c-add">Add</button></div>
+        </div>
+        <label>First day<input type="date" id="c-a"></label>
+        <label>Last day<input type="date" id="c-b"></label>
+        <label>Calendar starts<select id="c-x"></select></label>
+        <label>Calendar ends<select id="c-y"></select></label>
+        <div><span>Week starts</span><div class="seg" role="group" aria-label="Week starts"><button data-ws="1">Mon</button><button data-ws="0">Sun</button></div></div>
+      </div>
+      <p class="warn" id="c-w" role="status"></p>
+      <div id="c-d"></div>
+    </section>
+    <section class="card" id="need" aria-label="Courts to reserve" hidden></section>
+    <section class="card" id="entry" aria-label="Time"></section>
+    <section class="card" id="names" aria-label="Who's in"></section>
+  </aside>
+</main>
+<div id="pop" role="tooltip" hidden></div>
+<p id="far" aria-hidden="true" hidden></p>
+</body>
+</html>

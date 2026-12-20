@@ -1,0 +1,1272 @@
+/* Rally Point. The look is the approved mockup. --s is the height of half an hour;
+   calendar boxes are placed with --a (first half hour) and --n (how many). */
+
+:root {
+  color-scheme: light dark;
+  --bg: #fffaf0;
+  --card: #fff;
+  --ink: #22202b;
+  --own: #d9036a;
+  --muted: #625f70;
+  --line: #eadfcb;
+  --rule: #e2d6c0;
+  --head: #2a2836;
+  --few: #e2eaf7;
+  --focus: #2f63cf;
+  --gold: #f6c343;
+  --jbg: #b3ccf6;
+  --shut: #f8f3e9;
+  --s: 19px;
+  --font: Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #17161c;
+    --card: #211f28;
+    --ink: #f3f1f7;
+    --own: #ff6fae;
+    --muted: #b1adbf;
+    --line: #3a3745;
+    --rule: #3a3745;
+    --head: #0f0e13;
+    --few: #363444;
+    --focus: #8fb4ff;
+    --jbg: #34528c;
+    --shut: #1a1920;
+  }
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html {
+  overscroll-behavior-x: none;
+}
+body {
+  overscroll-behavior-x: none;
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 500 16px/1.45 var(--font);
+  font-variant-numeric: tabular-nums;
+  overflow-x: clip;
+}
+main {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 20px 16px 32px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: 16px;
+  align-items: start;
+}
+button {
+  font-family: inherit;
+  font-variant-numeric: inherit;
+}
+h1 {
+  font: 900 clamp(34px, 3.8vw, 46px)/1.05 var(--font);
+  margin: 0 0 6px;
+  letter-spacing: -.03em;
+}
+h2 {
+  font-size: 19px;
+  line-height: 1.25;
+  margin: 0;
+  font-weight: 700;
+}
+h3 {
+  font: 700 14px var(--font);
+  margin: 0 0 4px;
+}
+p {
+  margin: 0;
+}
+.mut {
+  color: var(--muted);
+}
+button {
+  font-size: 15px;
+  color: inherit;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 12px;
+  min-height: 44px;
+  padding: 6px 16px;
+  font-weight: 600;
+}
+button:disabled {
+  opacity: .35;
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+header {
+  grid-column: 1/-1;
+  display: flex;
+  gap: 10px 24px;
+  justify-content: space-between;
+  align-items: start;
+  position: relative;
+}
+nav {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+nav b {
+  font: 600 16px var(--font);
+  min-width: 150px;
+  text-align: center;
+}
+
+/* ---- The calendar ---- */
+.cal,
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+.cal {
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.days,
+.grid {
+  display: grid;
+  grid-template-columns: 50px repeat(7, minmax(0, 1fr));
+}
+.days {
+  background: var(--head);
+  padding: 6px 0;
+}
+.days button {
+  background: none;
+  border: 0;
+  color: #fff;
+  font-size: 15px;
+  padding: 4px 0;
+  white-space: nowrap;
+}
+.days button[aria-pressed=true] {
+  background: #fff;
+  color: #22202b;
+}
+.cal.pick .col:not(.now) {
+  opacity: .3;
+}
+.cal.pick .days button[aria-pressed=false] {
+  opacity: .5;
+}
+.col {
+  transition: opacity .15s;
+}
+@media (prefers-reduced-motion:reduce) {
+  .col {
+    transition: none;
+  }
+}
+.card[hidden] {
+  display: none !important;
+}
+.grid {
+  overflow: hidden;
+}
+.col,
+.ax {
+  position: relative;
+  height: calc(var(--s)*48);
+  margin: calc(var(--off)*var(--s)*-1) 0 calc(var(--end)*var(--s)*-1);
+}
+.col {
+  border-left: 1px solid var(--rule);
+  touch-action: pan-y;
+}
+.col::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 calc(var(--s)*2 - 1px),
+      var(--rule) calc(var(--s)*2 - 1px) calc(var(--s)*2));
+}
+.col > .grp,
+.col > .ct {
+  z-index: 1;
+}
+.col > div {
+  position: absolute;
+  top: calc(var(--a)*var(--s));
+  height: calc(var(--n)*var(--s) - 2px);
+}
+.ax span {
+  position: absolute;
+  right: 5px;
+  white-space: nowrap;
+  font-size: 12px;
+  letter-spacing: -.01em;
+  font-weight: 700;
+  color: var(--muted);
+  transform: translateY(-50%);
+}
+.col > .shut {
+  height: calc(var(--n)*var(--s));
+}
+.shut {
+  left: 0;
+  right: 0;
+  background: var(--shut);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: var(--muted);
+  cursor: default;
+  padding-bottom: calc(var(--s)*2);
+}
+.grp {
+  left: 3px;
+  right: 3px;
+  border-radius: 9px;
+  padding: 2px 4px 2px 7px;
+  font-size: 13px;
+  line-height: 1.2;
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--jbg);
+}
+.grp b {
+  display: block;
+  font-weight: 700;
+}
+.grp span {
+  display: block;
+  white-space: nowrap;
+  letter-spacing: -.01em;
+}
+.grp.few {
+  background: var(--few);
+}
+.grp.s {
+  padding: 0 4px;
+  font-size: 12px;
+  line-height: 15px;
+  border-radius: 6px;
+}
+
+/* your own time: solid when going, dots when maybe, with grips to make it longer or shorter */
+.me {
+  left: 3px;
+  right: 3px;
+  border: 3px solid var(--own);
+  border-radius: 9px;
+  z-index: 2;
+  cursor: grab;
+}
+.me.a {
+  border: 4px dotted var(--own);
+}
+.me::before,
+.me::after {
+  content: "";
+  position: absolute;
+  right: 5px;
+  width: 20px;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--own);
+  border: 1px solid var(--card);
+}
+.me::before {
+  top: -5px;
+}
+.me::after {
+  bottom: -5px;
+}
+.me::before,
+.me::after {
+  opacity: 0;
+}
+.cal.pick .now .me::before,
+.cal.pick .now .me::after {
+  opacity: 1;
+}
+@media (hover:hover) {
+  .me:hover::before,
+  .me:hover::after {
+    opacity: 1;
+  }
+}
+.me.up {
+  opacity: .3;
+}
+
+/* what you're dragging */
+.gh {
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#kind [data-v="2"][aria-pressed=true] {
+  border: 3px solid var(--own);
+}
+#kind [data-v="1"][aria-pressed=true] {
+  border: 3px dotted var(--own);
+}
+#kind [aria-pressed=false] {
+  color: var(--muted);
+}
+.gh {
+  left: 3px;
+  right: 3px;
+  background: color-mix(in srgb, var(--card) 75%, transparent);
+  border: 3px solid var(--own);
+  z-index: 4;
+  pointer-events: none;
+}
+.gh.a {
+  border: 4px dotted var(--own);
+}
+
+/* ---- Header, tools, settings ---- */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+header .row {
+  margin-top: 6px;
+}
+#bar {
+  margin-bottom: 10px;
+}
+#hint.on {
+  font-weight: 700;
+}
+#need ul {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+#need button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 10px;
+  text-align: left;
+  padding: 7px 12px;
+  line-height: 1.35;
+  font-size: 14px;
+  color: var(--muted);
+}
+#need button b {
+  font-size: 15px;
+  color: var(--ink);
+  font-weight: 700;
+}
+#need button :nth-child(even) {
+  text-align: right;
+}
+.ax .tp {
+  transform: translateY(3px);
+}
+.hd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 16px;
+}
+.hd h1 {
+  overflow-wrap: anywhere;
+}
+.hd p {
+  font-weight: 700;
+  font-size: 18px;
+}
+#rt {
+  display: grid;
+  gap: 10px;
+  justify-items: end;
+  flex: none;
+}
+header #adm {
+  margin: 0;
+}
+#set[aria-pressed=true] {
+  background: var(--head);
+  color: #fff;
+  border-color: var(--head);
+}
+.days small {
+  font-size: inherit;
+}
+.days .nod {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .28em;
+  color: #fff;
+  opacity: .35;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.vd {
+  border-left: 1px solid var(--rule);
+  background: var(--bg);
+}
+/* locked, or a day that's over: nothing to take hold of */
+.cal.lock .me,
+.col.old .me {
+  cursor: pointer;
+}
+.cal.lock .me::before,
+.cal.lock .me::after,
+.col.old .me::before,
+.col.old .me::after {
+  opacity: 0 !important;
+}
+#cfg .f {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 10px 24px;
+  margin-top: 10px;
+}
+#cfg label,
+#cfg .f > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 158px;
+  gap: 8px;
+  align-items: center;
+  font-size: 15px;
+}
+#cfg .wide {
+  grid-template-columns: minmax(0, 1fr);
+}
+#cfg label.wide {
+  gap: 4px;
+  grid-column: 1/-1;
+}
+#cfg :is(input, select) {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--muted);
+  border-radius: 12px;
+  background: var(--bg);
+  color: inherit;
+  font: 500 16px var(--font);
+}
+#cfg .seg {
+  display: flex;
+}
+#cfg .seg button {
+  flex: 1;
+  padding: 4px;
+}
+#cfg .warn:empty {
+  display: none;
+}
+.days button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+[hidden] {
+  display: none !important;
+}
+.seg {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  padding: 3px;
+  gap: 3px;
+}
+.seg button {
+  border: 0;
+  background: none;
+  border-radius: 9px;
+  min-height: 40px;
+  padding: 4px 14px;
+}
+.seg button[aria-pressed=true] {
+  background: var(--head);
+  color: #fff;
+}
+
+/* ---- Court reservations (host only) ---- */
+.ct {
+  left: 3px;
+  right: 3px;
+  border-radius: 9px;
+  padding: 3px 4px 2px 7px;
+  font-size: 13px;
+  line-height: 1.2;
+  background: var(--gold);
+  color: #2a2000;
+  cursor: pointer;
+}
+.ct b {
+  display: block;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ct span {
+  display: block;
+  white-space: nowrap;
+  letter-spacing: -.01em;
+}
+.ct::before,
+.ct::after {
+  content: "";
+  position: absolute;
+  right: 5px;
+  width: 20px;
+  height: 7px;
+  border-radius: 4px;
+  background: #2a2000;
+  border: 1px solid var(--card);
+  opacity: 0;
+}
+.ct::before {
+  top: -4px;
+}
+.ct::after {
+  bottom: -4px;
+}
+.cal.m-court.pick .now .ct::before,
+.cal.m-court.pick .now .ct::after {
+  opacity: 1;
+}
+.cal.m-court .ct {
+  cursor: grab;
+}
+.ct.up {
+  opacity: .3;
+}
+
+/* ---- Players (host only) ---- */
+.pl {
+  max-width: 620px;
+}
+.pl .add {
+  display: flex;
+  gap: 8px;
+}
+.pl input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--muted);
+  border-radius: 12px;
+  background: var(--bg);
+  color: inherit;
+  font: 500 16px var(--font);
+}
+.pl .say {
+  min-height: 24px;
+  margin: 6px 0;
+}
+.pl li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  border-top: 1px solid var(--line);
+}
+.pl li div {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.pl li b {
+  display: block;
+  font-size: 16px;
+}
+.pl li button {
+  flex: none;
+}
+.pl .yes {
+  background: var(--head);
+  color: #fff;
+  border-color: var(--head);
+}
+.pl .none {
+  color: var(--ink);
+  font-weight: 700;
+}
+.gh.c {
+  background: color-mix(in srgb, var(--gold) 55%, transparent);
+  border-color: #8a6400;
+}
+.gh.x {
+  background: color-mix(in srgb, var(--shut) 85%, transparent);
+  border-color: var(--muted);
+}
+.gh.o {
+  background: color-mix(in srgb, var(--card) 85%, transparent);
+  border-color: var(--ink);
+}
+.warn {
+  margin-top: 8px;
+  font-weight: 700;
+}
+
+.pl .small {
+  min-height: 32px;
+  margin-left: 6px;
+  padding: 2px 10px;
+  border-radius: 9px;
+  font-size: 14px;
+}
+.pl li input {
+  width: 100%;
+}
+
+/* ---- What the colors mean ---- */
+#key .gold {
+  background: var(--gold);
+}
+#key {
+  margin: 8px 4px 0;
+  font-size: 15px;
+  color: var(--muted);
+  display: grid;
+  gap: 4px;
+}
+#key p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+}
+#key em {
+  font-style: normal;
+}
+#key i {
+  display: inline-block;
+  width: 26px;
+  height: 20px;
+  border-radius: 6px;
+  margin-right: 7px;
+  vertical-align: middle;
+  overflow: hidden;
+  text-align: center;
+}
+#key .j {
+  border: 3px solid var(--own);
+}
+#key .a {
+  border: 3px dotted var(--own);
+}
+#key .few {
+  background: var(--few);
+  border: 1px solid var(--line);
+}
+#key .four {
+  background: var(--jbg);
+}
+
+/* ---- The panel ---- */
+aside {
+  position: sticky;
+  top: 12px;
+  display: grid;
+  gap: 12px;
+}
+.card {
+  padding: 14px;
+}
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+}
+#entry .top h2 {
+  flex: 1;
+  min-width: 0;
+}
+#x {
+  flex: none;
+  width: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+#go {
+  background: var(--head);
+  color: #fff;
+  border-color: var(--head);
+}
+#go.rm {
+  background: none;
+  color: var(--ink);
+  border-color: var(--muted);
+}
+#kind {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 10px 0;
+}
+#time {
+  display: grid;
+  gap: 8px;
+}
+.st {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  text-align: center;
+  line-height: 1.2;
+}
+.st button {
+  padding: 0;
+  font-size: 20px;
+}
+.st b {
+  font-weight: 700;
+  font-size: 18px;
+}
+.st span {
+  color: var(--muted);
+  font-size: 14px;
+}
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 10px;
+}
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+  color: var(--muted);
+}
+li b {
+  color: var(--ink);
+  font-weight: 700;
+}
+.nb {
+  white-space: nowrap;
+}
+h3 i {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  border-radius: 4px;
+  margin-right: 6px;
+  vertical-align: -1px;
+}
+h3 .j {
+  border: 3px solid var(--ink);
+}
+h3 .a {
+  border: 2px dotted var(--ink);
+}
+
+/* "Not saved", while the line above the calendar is off the screen */
+#far {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 8;
+  pointer-events: none;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  margin: 0;
+  padding: 10px 14px;
+  background: var(--head);
+  color: #fff;
+  border-radius: 10px;
+  font-weight: 700;
+}
+
+/* names, when you point at a box */
+#pop {
+  position: fixed;
+  z-index: 9;
+  pointer-events: none;
+  width: max-content;
+  max-width: min(330px, calc(100vw - 16px));
+  padding: 10px 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .22);
+}
+#pop[hidden] {
+  display: none;
+}
+#pop p {
+  font-size: 15px;
+}
+#pop .two {
+  margin-top: 6px;
+  gap: 18px;
+  grid-template-columns: auto auto;
+  justify-content: start;
+}
+#pop li {
+  line-height: 1.35;
+}
+
+/* ---- Before you're in: no link, loading, the host's password ---- */
+#gate,
+#pass {
+  max-width: 420px;
+  margin: 18vh auto 0;
+  padding: 0 20px;
+  font-size: 19px;
+  text-align: center;
+}
+#pass {
+  display: grid;
+  gap: 14px;
+  margin-top: 14vh;
+  text-align: left;
+}
+#pass label {
+  display: grid;
+  gap: 4px;
+  font-size: 16px;
+  font-weight: 600;
+}
+#pass input {
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--muted);
+  border-radius: 12px;
+  background: var(--card);
+  color: inherit;
+  font: 500 17px var(--font);
+}
+#pass button {
+  min-height: 48px;
+  background: var(--head);
+  color: #fff;
+  border-color: var(--head);
+}
+#pass p {
+  min-height: 1.45em;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* ---- Fingers, iPad, iPhone ---- */
+/* ---- The top row: title on the left, buttons on the right, on one line ---- */
+#evw {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#evw h1 {
+  margin: 0;
+}
+#evw.can h1 {
+  cursor: pointer;
+}
+.hd {
+  margin-bottom: 6px;
+}
+header #adm,
+#adm[hidden] + nav {
+  min-height: 48px;
+  align-items: center;
+  margin-right: 50px;
+}
+#evb,
+#inf {
+  flex: none;
+  width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+#inf {
+  position: absolute;
+  top: 4px;
+  right: 0;
+  width: 40px;
+  min-height: 40px;
+  font: italic 800 18px/1 Georgia, serif;
+}
+:is(#evb, #inf)[aria-expanded=true] {
+  background: var(--head);
+  color: #fff;
+  border-color: var(--head);
+}
+
+/* ---- What opens under the title and the i ---- */
+#evs,
+#help {
+  position: absolute;
+  z-index: 8;
+  overflow: auto;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .22);
+}
+#evs {
+  top: calc(100% + 8px);
+  left: 0;
+  width: min(400px, calc(100vw - 24px));
+  max-height: calc(100vh - 110px);
+  padding: 8px;
+}
+#e-l {
+  display: grid;
+  gap: 4px;
+}
+#e-l button {
+  display: grid;
+  text-align: left;
+  border: 0;
+  padding: 9px 12px;
+  line-height: 1.35;
+  font-size: 17px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+#e-l span {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+}
+#e-l button[aria-current=true] {
+  background: var(--head);
+  color: #fff;
+}
+#e-l button[aria-current=true] span {
+  color: #d8d4e6;
+}
+#e-l hr {
+  width: 100%;
+  margin: 4px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+@media (hover:hover) {
+  #e-l button:not([aria-current=true]):hover {
+    background: var(--bg);
+  }
+}
+#h-w {
+  padding: 4px 6px 2px;
+}
+#h-w .mut {
+  font-size: 14px;
+  margin: 2px 0 10px;
+}
+#h-w li {
+  font-size: 14px;
+}
+#h-w li button {
+  padding: 6px 10px;
+  font-size: 14px;
+}
+#help {
+  top: 54px;
+  right: 0;
+  width: min(430px, calc(100vw - 24px));
+  max-height: calc(100vh - 90px);
+  padding: 16px 18px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+#help p {
+  margin: 4px 0 10px;
+}
+#help h3 {
+  margin: 14px 0 6px;
+  font-size: 16px;
+}
+#help dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 14px;
+}
+#help dt {
+  font-weight: 700;
+}
+#help dd {
+  margin: 0;
+}
+
+/* ---- Whose time (hosts), and an event's host and Delete (the master) ---- */
+#fw {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+}
+#fw select {
+  min-height: 44px;
+  min-width: 170px;
+  max-width: 260px;
+  padding: 0 12px;
+  border: 1px solid var(--muted);
+  border-radius: 12px;
+  background: var(--card);
+  color: inherit;
+  font: 600 16px var(--font);
+}
+#cfg #c-hl {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-column: 1/-1;
+  gap: 4px 8px;
+}
+#c-hl > label,
+#c-hs,
+#c-new,
+#c-h:has(+ [hidden]) {
+  grid-column: 1/-1;
+}
+#c-hs {
+  justify-self: end;
+  font-weight: 700;
+}
+#c-hs:empty {
+  display: none;
+}
+#c-new {
+  display: flex;
+  gap: 8px;
+}
+#c-d {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+#c-d p {
+  flex: 1 1 100%;
+  font-weight: 700;
+}
+#c-d .yes {
+  background: var(--head);
+  color: #fff;
+  border-color: var(--head);
+}
+
+@media (pointer:coarse) {
+  :root {
+    --s: 22px;
+  }
+}
+@media (max-width:1000px) {
+  #adm > .mut {
+    white-space: nowrap;
+  }
+  main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #cfg {
+    margin-bottom: 12px;
+  }
+  #need {
+    grid-column: 1/-1;
+  }
+  #need ul {
+    grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+  }
+  aside {
+    top: auto;
+    bottom: 10px;
+    z-index: 5;
+    grid-template-columns: 1fr 1fr;
+    align-items: stretch;
+  }
+  .card {
+    box-shadow: 0 -4px 24px rgba(0, 0, 0, .16);
+  }
+}
+@media (max-width:680px) {
+  #key p {
+    gap: 2px 14px;
+  }
+  :root {
+    --s: 23px;
+  }
+  main {
+    padding: 14px 12px 12px;
+    gap: 12px;
+  }
+  header {
+    flex-wrap: wrap;
+  }
+  nav,
+  #rt {
+    width: 100%;
+  }
+  #rt {
+    justify-items: stretch;
+  }
+  nav b {
+    flex: 1;
+    min-width: 0;
+  }
+  #adm {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .hd p {
+    font-size: 16px;
+  }
+  .cal {
+    overflow: clip; /* hidden would keep the dates from staying at the top */
+  }
+  .days {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+  .days i {
+    display: none;
+  }
+  .days .vis {
+    background: #fff;
+    color: #22202b;
+  }
+  .cal.pick .days button[aria-pressed=false] {
+    opacity: 1;
+  }
+  .days button {
+    border-radius: 0;
+    font-size: 14px;
+    line-height: 1.2;
+    min-height: 54px;
+  }
+  .days small {
+    display: block;
+    line-height: normal;
+  }
+  .grid {
+    grid-template-columns: 50px minmax(0, 1fr);
+  }
+  .off {
+    display: none;
+  }
+  .grp,
+  .ct {
+    font-size: 14px;
+  }
+  .seg {
+    width: 100%;
+  }
+  #adm .seg {
+    width: auto;
+    flex: 1;
+  }
+  #cfg {
+    box-shadow: none;
+    margin-bottom: 12px;
+  }
+  .days .nod {
+    font-size: 14px;
+    line-height: 1.2;
+    flex-direction: column;
+    gap: 0;
+  }
+  .seg button {
+    flex: 1 1 auto;
+    padding: 4px;
+    white-space: nowrap;
+  }
+  #bar {
+    margin-bottom: 8px;
+  }
+  aside {
+    display: contents;
+  }
+  #need {
+    box-shadow: none;
+    margin-bottom: 12px;
+  }
+  #need ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pl li {
+    font-size: 13px;
+  }
+  .pl li button {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  #names {
+    order: 3;
+    box-shadow: none;
+  }
+  #entry {
+    order: 4;
+    position: sticky;
+    bottom: 8px;
+    z-index: 5;
+    padding: 10px 12px;
+  }
+  #kind {
+    margin: 8px 0;
+  }
+  #time {
+    grid-template-columns: 1fr 1fr;
+  }
+  .st b {
+    font-size: 16px;
+  }
+  .top h2 {
+    font-size: 19px;
+  }
+}
+@media (max-width:680px) {
+  header #adm,
+  #adm[hidden] + nav {
+    margin-right: 0;
+  }
+  .hd {
+    padding-right: 50px;
+  }
+  #inf {
+    top: 0;
+  }
+  #help {
+    top: 46px;
+  }
+}
+@media (max-width:680px) {
+  #evw.can h1 {
+    font-size: clamp(27px, 8.1vw, 34px); /* room for the arrow and the i on one line */
+  }
+}
+@media (min-width:681px) {
+  #evw {
+    min-height: 48px; /* as tall as the buttons across from it */
+  }
+}

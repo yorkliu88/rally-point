@@ -1,7 +1,7 @@
 // Keeps the page and the database together. A change shows at once and is saved behind it, one at a
 // time; if it can't be saved, the page goes back to what the database last said. Other people's
 // changes wait until your own are saved and your drag is over.
-import { call, live } from './api.js?v=20261220111035';
+import { call, live } from './api.js?v=20261220111902';
 
 const SAID = {
   locked: 'Not saved. Sign-ups are locked.', closed: "Not saved. That time isn't open.", past: 'Not saved. That day is over.',

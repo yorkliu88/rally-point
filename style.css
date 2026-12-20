@@ -390,6 +390,9 @@ header .row {
 .ax .tp {
   transform: translateY(3px);
 }
+.ax .bt {
+  transform: translateY(calc(-100% - 3px));
+}
 .hd {
   display: flex;
   flex-wrap: wrap;

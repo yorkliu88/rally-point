@@ -1,10 +1,10 @@
 // Draws the page from the model. Nothing here changes the sign-ups or talks to the network.
-import { S, ap, clock, days, hr, iso, long, rg, runs, sh, span } from './time.js?v=20261220111035';
+import { S, ap, clock, days, hr, iso, long, rg, runs, sh, span } from './time.js?v=20261220111902';
 import {
   K, ME, O, all, can, courts, eff, four, going, groups, inR, kept, mine, need, page, past, raw, short, week7, wk,
-} from './model.js?v=20261220111035';
-import { $, esc, fingers, many, phone } from './dom.js?v=20261220111035';
-import { clearMenus, menus } from './menus.js?v=20261220111035';
+} from './model.js?v=20261220111902';
+import { $, esc, fingers, many, phone } from './dom.js?v=20261220111902';
+import { clearMenus, menus } from './menus.js?v=20261220111902';
 
 const narrow = () => innerWidth <= 1000; // the panel sits over the calendar instead of beside it
 export const crt = (n) => many(n, 'court', 'courts');
@@ -106,8 +106,8 @@ export function calendar() {
   hint();
 
   $('cal').className = `cal m-${ui.m}${ui.on ? ' pick' : ''}${can() ? '' : ' lock'}`;
-  const hours = Array.from({ length: S / 2 }, (_, i) => i * 2).filter((s) => s >= vw.a && s < vw.b)
-    .map((s) => `<span${s === vw.a ? ' class="tp"' : ''} style="top:calc(var(--s)*${s})">${hr(s)}${s === vw.a || s === 24 || s === vw.b - 2 ? ap(s) : ''}</span>`);
+  const hours = Array.from({ length: S / 2 }, (_, i) => i * 2).filter((s) => s >= vw.a && s < vw.b).concat(vw.b)
+    .map((s) => `<span${s === vw.a ? ' class="tp"' : s === vw.b ? ' class="bt"' : ''} style="top:calc(var(--s)*${s})">${hr(s)}${s === vw.a || s === 24 || s === vw.b ? ap(s) : ''}</span>`);
   $('cal').innerHTML = `<div class="days"><i></i>${week.map(dateButton).join('')}</div>
     <div class="grid" style="--off:${vw.a};--end:${S - vw.b}"><div class="ax">${hours.join('')}</div>${week.map(dayColumn).join('')}</div>`;
 }

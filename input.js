@@ -1,13 +1,13 @@
 // Everything you can do: tap, drag, swipe, type, press. Each change shows at once, then is saved (sync.js).
-import { S, days, fill, iso, rg, runs, sh, unIso } from './time.js?v=20261220093602';
+import { S, days, fill, iso, rg, runs, sh, unIso } from './time.js?v=20261220101825';
 import {
   K, ME, O, can, clampD, courts, draft, eff, four, free, home, inR, kept, mine, page, plan, raw, setO, settingsOut, sg, slotsOut, wk,
-} from './model.js?v=20261220093602';
-import { save, settle } from './sync.js?v=20261220093602';
-import { $, copy, phone } from './dom.js?v=20261220093602';
-import { closeMenu, hostPicked, hostTyped, hostingButton, menu, pickPlayer } from './hosting.js?v=20261220093602';
-import { hasEvents } from './menus.js?v=20261220093602';
-import { BOX, boxAt, entry, far, hideNames, people, quiet, render, settings, showNames } from './view.js?v=20261220093602';
+} from './model.js?v=20261220101825';
+import { save, settle } from './sync.js?v=20261220101825';
+import { $, copy, phone } from './dom.js?v=20261220101825';
+import { closeMenu, hostPicked, hostTyped, hostingButton, menu, pickPlayer } from './hosting.js?v=20261220101825';
+import { hasEvents } from './menus.js?v=20261220101825';
+import { BOX, boxAt, entry, far, hideNames, people, quiet, render, settings, showNames } from './view.js?v=20261220101825';
 
 const cal = () => $('cal');
 const focus = (selector) => document.querySelector(selector)?.focus({ preventScroll: true });
@@ -253,6 +253,7 @@ async function newLink(id) {
 function changeSetting(e) {
   const k = K(), { ui } = page, v = e.target.value, id = e.target.id;
   if (id === 'c-t') { k.title = v.trim() || 'Open Play'; saveSettings(['title'], e.type === 'input' ? 600 : 0); }
+  else if (id === 'c-l') { k.place = v.trim(); saveSettings(['place'], e.type === 'input' ? 600 : 0); }
   else if (id === 'c-x') { k.h0 = +v; saveSettings(['h0']); }
   else if (id === 'c-y') { k.h1 = +v; saveSettings(['h1']); }
   else return;
@@ -361,17 +362,19 @@ export function listen() {
   on('pointercancel', () => { outside = null; });
 
   // fingers: tap, swipe to another day or week, press and hold to drag
-  let touch = null;
+  let touch = null, scrolled = 0; // scrolled: when the page last moved
   const letGo = () => { if (touch) clearTimeout(touch.timer); touch = null; };
   C.addEventListener('touchstart', (e) => {
     letGo(); drop();
     if (e.touches.length > 1) return;
     const p = e.touches[0], col = e.target.closest('.col'), q = touch = { x: p.clientX, y: p.clientY, col, target: e.target };
-    if (col) q.timer = setTimeout(() => { begin(col, q.y, q.target, true); navigator.vibrate?.(12); }, HOLD);
+    if (Date.now() - scrolled < 80) q.moved = true; // still gliding from a scroll: this finger only stops it
+    else if (col) q.timer = setTimeout(() => { begin(col, q.y, q.target, true); navigator.vibrate?.(12); }, HOLD);
   }, { passive: true });
   C.addEventListener('touchmove', (e) => {
     const p = e.touches[0];
-    if (page.g) { e.preventDefault(); drag(p.clientY, p.clientX); } else if (touch && Math.hypot(p.clientX - touch.x, p.clientY - touch.y) > 9) { clearTimeout(touch.timer); touch.moved = true; }
+    if (page.g && !e.cancelable) { drop(); touch.moved = true; } // the phone is scrolling with this finger instead
+    else if (page.g) { e.preventDefault(); drag(p.clientY, p.clientX); } else if (touch && Math.hypot(p.clientX - touch.x, p.clientY - touch.y) > 9) { clearTimeout(touch.timer); touch.moved = true; }
   }, { passive: false });
   C.addEventListener('touchend', (e) => {
     const p = e.changedTouches[0], q = touch;
@@ -386,7 +389,7 @@ export function listen() {
   C.addEventListener('touchcancel', () => { letGo(); drop(); released(); });
   C.addEventListener('contextmenu', (e) => e.preventDefault());
   addEventListener('touchstart', hideNames, { passive: true, capture: true });
-  addEventListener('scroll', () => { if (!quiet()) hideNames(); if (page.st) far(); }, { passive: true });
+  addEventListener('scroll', () => { scrolled = Date.now(); if (!quiet()) hideNames(); if (page.st) far(); }, { passive: true });
 
   // keyboard
   C.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) showNames(e.target.closest(BOX)); });
@@ -409,7 +412,7 @@ export function listen() {
   $('for').addEventListener('change', (e) => { pickPlayer(e.target.value ? +e.target.value : null); if (page.ui.on && !page.ui.dayOnly) pick(page.ui.d); else show(); });
   $('c-h').addEventListener('change', (e) => hostPicked(e.target.value));
   for (const id of ['hn', 'c-hn']) $(id).addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); hostTyped(id); } });
-  $('c-t').addEventListener('input', changeSetting);
+  for (const id of ['c-t', 'c-l']) $(id).addEventListener('input', changeSetting);
   $('cfg').addEventListener('change', changeSetting);
   $('cfg').addEventListener('focusout', (e) => { if (page.st) changeDate(e); setTimeout(() => page.st && settings()); });
   $('cfg').addEventListener('keydown', (e) => { if (e.key === 'Enter') changeDate(e); });

@@ -380,6 +380,9 @@ header .row {
 #need button :nth-child(even) {
   text-align: right;
 }
+#when span {
+  display: inline-block; /* a place that doesn't fit beside the dates starts its own line */
+}
 .ax .tp {
   transform: translateY(3px);
 }
@@ -995,6 +998,9 @@ header #adm,
   max-height: calc(100vh - 110px);
   padding: 8px;
 }
+#evs.wide {
+  width: min(520px, calc(100vw - 24px));
+}
 #e-l {
   display: grid;
   gap: 4px;
@@ -1045,6 +1051,15 @@ header #adm,
 #h-w li button {
   padding: 6px 10px;
   font-size: 14px;
+}
+@media (max-width:680px) {
+  #h-w li {
+    flex-wrap: wrap; /* the buttons go under the name */
+    padding: 8px 0;
+  }
+  #h-w li div {
+    flex-basis: 100%;
+  }
 }
 #help {
   top: 54px;

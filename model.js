@@ -1,5 +1,5 @@
 // What the page knows, and everything worked out from it. No drawing and no network here.
-import { S, DT, days, fill, iso, runs, unIso } from './time.js?v=20261220093602';
+import { S, DT, days, fill, iso, runs, unIso } from './time.js?v=20261220101825';
 
 // st  the event on the page: {cfg, open, P, C, me, host, master, today, rev, keys ...}, made by fromState
 //     host means a host's page (the master's too); me is the player's own id, on a player's page
@@ -16,7 +16,7 @@ const byDay = (o) => Object.fromEntries(Object.entries(o).map(([day, text]) => [
 
 /** The database's answer as the page's model. */
 export const fromState = (s) => ({
-  cfg: { title: s.event.title, from: unIso(s.event.first), to: unIso(s.event.last), h0: s.event.h0, h1: s.event.h1, ws: s.event.ws, lock: s.event.locked },
+  cfg: { title: s.event.title, place: s.event.place ?? '', from: unIso(s.event.first), to: unIso(s.event.last), h0: s.event.h0, h1: s.event.h1, ws: s.event.ws, lock: s.event.locked },
   open: byDay(s.open),
   P: s.players.map((p) => ({ id: p.id, n: p.name, s: byDay(p.days) })),
   C: (s.courts ?? []).map(({ day, a, b, n, max }) => ({ d: unIso(day), a, b, n, max })),
@@ -117,4 +117,4 @@ export function draft(d) {
 }
 
 /** The settings as the database wants them. */
-export const settingsOut = () => ({ title: K().title, first: iso(K().from), last: iso(K().to), h0: K().h0, h1: K().h1, ws: K().ws, locked: K().lock });
+export const settingsOut = () => ({ title: K().title, place: K().place, first: iso(K().from), last: iso(K().to), h0: K().h0, h1: K().h1, ws: K().ws, locked: K().lock });

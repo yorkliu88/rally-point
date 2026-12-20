@@ -1,15 +1,15 @@
 // What hosts do around the calendar: switch events and pick whose time to add; the master also makes
 // and deletes events, and adds, picks and removes hosts.
-import { page } from './model.js?v=20261220093602';
-import { go, save } from './sync.js?v=20261220093602';
-import { $, copy } from './dom.js?v=20261220093602';
-import { menus } from './menus.js?v=20261220093602';
+import { page } from './model.js?v=20261220101825';
+import { go, save } from './sync.js?v=20261220101825';
+import { $, copy } from './dom.js?v=20261220101825';
+import { menus } from './menus.js?v=20261220101825';
 
 const focus = (selector) => document.querySelector(selector)?.focus({ preventScroll: true });
 const PICKED = (event) => `rally-point-player-${event}`;
 
 /** Opens or closes the events, the hosts or the i. Only one is open at a time. */
-export function menu(which) { Object.assign(page.ui, { menu: page.ui.menu === which ? null : which, hr: null, hl: null }); menus(); }
+export function menu(which) { Object.assign(page.ui, { menu: page.ui.menu === which ? null : which, hr: null, hp: null, hl: null }); menus(); }
 export function closeMenu() { if (!page.ui.menu) return false; page.ui.menu = null; menus(); return true; }
 
 /** Whose time you added last in this event, if this device kept it and they're still in it. */
@@ -27,8 +27,8 @@ async function newEvent() {
   page.next = 'set'; // the new event opens on its Settings
   if (!await save('event', 'rp_new_event', {})) page.next = null;
 }
-/** "Remove" and "Copy link" status goes away when another button is pressed. */
-const shut = () => Object.assign(page.ui, { hr: null, hl: null, dq: false });
+/** What a row of Hosts is asking or saying goes away when another button is pressed. */
+const shut = () => Object.assign(page.ui, { hr: null, hp: null, hl: null, dq: false });
 
 async function hostLink(id, back) {
   const { key } = page.st.hosts.find((h) => h.id === id);
@@ -51,6 +51,11 @@ async function addToList() {
   if (!s) return;
   $('h-say').textContent = s.dup.length ? `${s.dup[0]} is already on the list.` : `Added ${s.added[0]}.`;
   focus('#hn');
+}
+async function resetPassword(id) {
+  const { name } = page.st.hosts.find((h) => h.id === id);
+  const s = await save(`host-${id}`, 'rp_reset_password', { p_id: id });
+  $('h-say').textContent = s ? `Password reset. Ask ${name} to open their link and choose a new one.` : page.said;
 }
 function setHost(id) {
   page.st.hostId = id;
@@ -90,6 +95,9 @@ export function hostingButton(b) {
   else if (z.hrm) { shut(); ui.hr = Number(z.hrm); menus(); focus('[data-hno]'); }
   else if (z.hno) { shut(); menus(); focus(`[data-hrm="${z.hno}"]`); }
   else if (z.hyes) { shut(); menus(); $('h-say').textContent = ''; save(`host-${z.hyes}`, 'rp_remove_host', { p_id: Number(z.hyes) }); focus('#hn'); }
+  else if (z.hpw) { shut(); $('h-say').textContent = ''; ui.hp = Number(z.hpw); menus(); focus('[data-hpno]'); }
+  else if (z.hpno) { shut(); menus(); focus(`[data-hpw="${z.hpno}"]`); }
+  else if (z.hpyes) { shut(); menus(); resetPassword(Number(z.hpyes)); focus('#hn'); }
   else if (b.id === 'delev' || b.id === 'delno') { ui.dq = b.id === 'delev'; menus(); focus(ui.dq ? '#delno' : '#delev'); }
   else if (b.id === 'delyes') { ui.dq = false; menus(); save('event', 'rp_delete_event', {}); }
   else return false;

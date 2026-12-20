@@ -1,12 +1,12 @@
 // Start-up: who you are (the key in your link), the way in, and drawing what the database sends.
-import { call, keyFrom } from './api.js?v=20261220093602';
-import { span, unIso } from './time.js?v=20261220093602';
-import { clampD, draft, freshUi, fromState, mine, page, wk } from './model.js?v=20261220093602';
-import { start } from './sync.js?v=20261220093602';
-import { $, esc } from './dom.js?v=20261220093602';
-import { lastPicked } from './hosting.js?v=20261220093602';
-import { clear, hint, redraw, settings } from './view.js?v=20261220093602';
-import { busy, goHome, listen, show } from './input.js?v=20261220093602';
+import { call, keyFrom } from './api.js?v=20261220101825';
+import { span, unIso } from './time.js?v=20261220101825';
+import { clampD, draft, freshUi, fromState, mine, page, wk } from './model.js?v=20261220101825';
+import { start } from './sync.js?v=20261220101825';
+import { $, esc } from './dom.js?v=20261220101825';
+import { lastPicked } from './hosting.js?v=20261220101825';
+import { clear, hint, redraw, settings } from './view.js?v=20261220101825';
+import { busy, goHome, listen, show } from './input.js?v=20261220101825';
 
 // One per link, so a device can hold two hosts' links
 const SESSION = () => `rally-point-session-${key.slice(0, 8)}`;
@@ -27,7 +27,7 @@ function welcome({ name, master, by, events }) {
   if (!choosing) return `<h1>Hi, ${n}</h1><p>This is your private link to ${master ? 'run Rally Point.' : events.length ? 'host:' : 'host.'}</p>${theirs}<p>Type your password to open it.</p>`;
   return `<h1>Welcome, ${n}</h1>${master ? '' : theirs ? `<p>${who} asked you to host:</p>${theirs}` : `<p>${who} made you a host. Your event shows here once ${who} gives you one.</p>`}
     <p>This is your private link to run ${master ? 'Rally Point' : events.length > 1 ? 'them' : 'it'}. With it you can:</p>
-    ${bullets(master ? ['Make events and choose who hosts each one', 'Do everything a host can, in any event'] : ['Set the dates and open hours', 'Add players and send each one a link to sign up', 'See who’s coming and how many courts to book'])}
+    ${bullets(master ? ['Make events and choose who hosts each one', 'Do everything a host can, in any event'] : ['Set the dates, location and open hours', 'Add players and send each one a link to sign up', 'See who’s coming and how many courts to book'])}
     <h2>Choose a password</h2><p>So only you can change ${master ? 'things' : events.length > 1 ? 'the events' : 'the event'}, even if this link gets forwarded. Any length is fine. You type it once on each device.</p>`;
 }
 

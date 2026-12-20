@@ -1,10 +1,10 @@
 // Draws the page from the model. Nothing here changes the sign-ups or talks to the network.
-import { S, ap, clock, days, hr, iso, long, rg, runs, sh, span } from './time.js?v=20261220093602';
+import { S, ap, clock, days, hr, iso, long, rg, runs, sh, span } from './time.js?v=20261220101825';
 import {
   K, ME, O, all, can, courts, eff, four, going, groups, inR, kept, mine, need, page, past, raw, short, week7, wk,
-} from './model.js?v=20261220093602';
-import { $, esc, fingers, many, phone } from './dom.js?v=20261220093602';
-import { clearMenus, menus } from './menus.js?v=20261220093602';
+} from './model.js?v=20261220101825';
+import { $, esc, fingers, many, phone } from './dom.js?v=20261220101825';
+import { clearMenus, menus } from './menus.js?v=20261220101825';
 
 const narrow = () => innerWidth <= 1000; // the panel sits over the calendar instead of beside it
 export const crt = (n) => many(n, 'court', 'courts');
@@ -93,7 +93,7 @@ export function calendar() {
   for (const e of $('ky').querySelectorAll('em')) e.textContent = myName();
   $('adm').hidden = $('tools').hidden = $('kc').hidden = !st.host;
   $('ttl').textContent = K().title;
-  $('when').textContent = span(K().from, K().to);
+  $('when').innerHTML = span(K().from, K().to) + (K().place && ` · <span>${esc(K().place)}</span>`);
   $('whose').textContent = st.host ? `${st.name}'s page, the ${st.master ? 'master' : 'host'}` : `${myName()}'s page`;
   $('wk').textContent = span(inside[0], inside.at(-1));
   $('back').disabled = !ui.w;
@@ -105,7 +105,7 @@ export function calendar() {
 
   $('cal').className = `cal m-${ui.m}${ui.on ? ' pick' : ''}${can() ? '' : ' lock'}`;
   const hours = Array.from({ length: S / 2 }, (_, i) => i * 2).filter((s) => s >= vw.a && s < vw.b)
-    .map((s) => `<span${s === vw.a ? ' class="tp"' : ''} style="top:calc(var(--s)*${s})">${hr(s)}${s === 24 ? ' PM' : ''}</span>`);
+    .map((s) => `<span${s === vw.a ? ' class="tp"' : ''} style="top:calc(var(--s)*${s})">${hr(s)}${s === vw.a || s === 24 || s === vw.b - 2 ? ap(s) : ''}</span>`);
   $('cal').innerHTML = `<div class="days"><i></i>${week.map(dateButton).join('')}</div>
     <div class="grid" style="--off:${vw.a};--end:${S - vw.b}"><div class="ax">${hours.join('')}</div>${week.map(dayColumn).join('')}</div>`;
 }
@@ -216,7 +216,7 @@ export function settings(force) {
     $('c-x').innerHTML = hours(5, 12);
     $('c-y').innerHTML = hours(13, 24);
   }
-  const values = { 'c-t': K().title, 'c-a': iso(K().from), 'c-b': iso(K().to), 'c-x': K().h0, 'c-y': K().h1 };
+  const values = { 'c-t': K().title, 'c-l': K().place, 'c-a': iso(K().from), 'c-b': iso(K().to), 'c-x': K().h0, 'c-y': K().h1 };
   for (const [id, v] of Object.entries(values)) if (force || $(id) !== document.activeElement) $(id).value = v;
   press('[data-ws]', (b) => +b.dataset.ws === K().ws);
   const hidden = page.st.P.filter((p) => Object.entries(p.s).some(([d, x]) => { const o = O(+d), w = raw(+d); return x.some((v, s) => v && w[s] && !o[s]); })).length;

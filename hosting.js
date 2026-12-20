@@ -1,9 +1,9 @@
 // What hosts do around the calendar: switch events and pick whose time to add; the master also makes
 // and deletes events, and adds, picks and removes hosts.
-import { page } from './model.js?v=20261220080718';
-import { go, save } from './sync.js?v=20261220080718';
-import { $, copy } from './dom.js?v=20261220080718';
-import { menus } from './menus.js?v=20261220080718';
+import { page } from './model.js?v=20261220082246';
+import { go, save } from './sync.js?v=20261220082246';
+import { $, copy } from './dom.js?v=20261220082246';
+import { menus } from './menus.js?v=20261220082246';
 
 const focus = (selector) => document.querySelector(selector)?.focus({ preventScroll: true });
 const PICKED = (event) => `rally-point-player-${event}`;

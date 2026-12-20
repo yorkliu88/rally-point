@@ -1,5 +1,5 @@
 // What the page knows, and everything worked out from it. No drawing and no network here.
-import { S, DT, days, fill, iso, runs, unIso } from './time.js?v=20261220080718';
+import { S, DT, days, fill, iso, runs, unIso } from './time.js?v=20261220082246';
 
 // st  the event on the page: {cfg, open, P, C, me, host, master, today, rev, keys ...}, made by fromState
 //     host means a host's page (the master's too); me is the player's own id, on a player's page

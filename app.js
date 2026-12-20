@@ -1,11 +1,11 @@
 // Start-up: who you are (the key in your link), the way in, and drawing what the database sends.
-import { call, keyFrom } from './api.js?v=20261220080718';
-import { clampD, draft, freshUi, fromState, mine, page, wk } from './model.js?v=20261220080718';
-import { start } from './sync.js?v=20261220080718';
-import { $ } from './dom.js?v=20261220080718';
-import { lastPicked } from './hosting.js?v=20261220080718';
-import { clear, hint, redraw, settings } from './view.js?v=20261220080718';
-import { busy, goHome, listen, show } from './input.js?v=20261220080718';
+import { call, keyFrom } from './api.js?v=20261220082246';
+import { clampD, draft, freshUi, fromState, mine, page, wk } from './model.js?v=20261220082246';
+import { start } from './sync.js?v=20261220082246';
+import { $ } from './dom.js?v=20261220082246';
+import { lastPicked } from './hosting.js?v=20261220082246';
+import { clear, hint, redraw, settings } from './view.js?v=20261220082246';
+import { busy, goHome, listen, show } from './input.js?v=20261220082246';
 
 // One per link, so a device can hold two hosts' links
 const SESSION = () => `rally-point-session-${key.slice(0, 8)}`;
@@ -16,7 +16,7 @@ let key, session;
 // ---- Before you're in ----
 
 const GATE = { loading: 'Loading…', down: "Can't reach the sign-up list. Trying again.", none: 'Ask the host for your link.', empty: "You don't have an event yet. It will show here when you do." };
-const WHY = { wrong: "That's not the password.", wait: 'Too many tries. Wait 15 minutes.', short: 'Use at least 8 characters.', exists: 'A password is already set.', offline: "Can't reach the sign-up list. Try again." };
+const WHY = { wrong: "That's not the password.", wait: 'Too many tries. Wait 15 minutes.', short: 'Type a password.', exists: 'A password is already set.', offline: "Can't reach the sign-up list. Try again." };
 let choosing = false;
 
 function onGate(why) {
@@ -38,7 +38,7 @@ function onGate(why) {
 $('pass').addEventListener('submit', async (e) => {
   e.preventDefault();
   const say = (t) => { $('p-say').textContent = t; }, password = $('p-1').value;
-  if (choosing && password.length < 8) return say(WHY.short);
+  if (choosing && !password) return say(WHY.short);
   if (choosing && password !== $('p-2').value) return say("The two don't match.");
   say('');
   $('p-go').disabled = true;

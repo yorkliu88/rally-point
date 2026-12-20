@@ -1,13 +1,13 @@
 // Everything you can do: tap, drag, swipe, type, press. Each change shows at once, then is saved (sync.js).
-import { S, days, fill, iso, rg, runs, sh, unIso } from './time.js?v=20261220101825';
+import { S, days, fill, iso, rg, runs, sh, unIso } from './time.js?v=20261220111035';
 import {
   K, ME, O, can, clampD, courts, draft, eff, four, free, home, inR, kept, mine, page, plan, raw, setO, settingsOut, sg, slotsOut, wk,
-} from './model.js?v=20261220101825';
-import { save, settle } from './sync.js?v=20261220101825';
-import { $, copy, phone } from './dom.js?v=20261220101825';
-import { closeMenu, hostPicked, hostTyped, hostingButton, menu, pickPlayer } from './hosting.js?v=20261220101825';
-import { hasEvents } from './menus.js?v=20261220101825';
-import { BOX, boxAt, entry, far, hideNames, people, quiet, render, settings, showNames } from './view.js?v=20261220101825';
+} from './model.js?v=20261220111035';
+import { save, settle } from './sync.js?v=20261220111035';
+import { $, copy, phone } from './dom.js?v=20261220111035';
+import { closeMenu, hostPicked, hostTyped, hostingButton, menu, pickPlayer } from './hosting.js?v=20261220111035';
+import { hasEvents } from './menus.js?v=20261220111035';
+import { BOX, boxAt, entry, far, hideNames, people, quiet, render, settings, showNames } from './view.js?v=20261220111035';
 
 const cal = () => $('cal');
 const focus = (selector) => document.querySelector(selector)?.focus({ preventScroll: true });
@@ -367,14 +367,17 @@ export function listen() {
   C.addEventListener('touchstart', (e) => {
     letGo(); drop();
     if (e.touches.length > 1) return;
-    const p = e.touches[0], col = e.target.closest('.col'), q = touch = { x: p.clientX, y: p.clientY, col, target: e.target };
+    const p = e.touches[0], col = e.target.closest('.col'), q = touch = { x: p.clientX, y: p.clientY, col, target: e.target, open: hold(e.target)?.classList.contains('on') };
     if (Date.now() - scrolled < 80) q.moved = true; // still gliding from a scroll: this finger only stops it
-    else if (col) q.timer = setTimeout(() => { begin(col, q.y, q.target, true); navigator.vibrate?.(12); }, HOLD);
+    else if (col && !q.open) q.timer = setTimeout(() => { begin(col, q.y, q.target, true); navigator.vibrate?.(12); }, HOLD);
   }, { passive: true });
   C.addEventListener('touchmove', (e) => {
-    const p = e.touches[0];
-    if (page.g && !e.cancelable) { drop(); touch.moved = true; } // the phone is scrolling with this finger instead
-    else if (page.g) { e.preventDefault(); drag(p.clientY, p.clientX); } else if (touch && Math.hypot(p.clientX - touch.x, p.clientY - touch.y) > 9) { clearTimeout(touch.timer); touch.moved = true; }
+    const p = e.touches[0], far = touch ? Math.hypot(p.clientX - touch.x, p.clientY - touch.y) : 0;
+    if (touch?.open && !touch.moved && !page.g && e.cancelable) { // the open one needs no hold
+      e.preventDefault();
+      if (far > 4) { begin(touch.col, touch.y, touch.target, true); drag(p.clientY, p.clientX); }
+    } else if (page.g && !e.cancelable) { drop(); touch.moved = true; } // the phone is scrolling with this finger instead
+    else if (page.g) { e.preventDefault(); drag(p.clientY, p.clientX); } else if (far > 9) { clearTimeout(touch.timer); touch.moved = true; }
   }, { passive: false });
   C.addEventListener('touchend', (e) => {
     const p = e.changedTouches[0], q = touch;

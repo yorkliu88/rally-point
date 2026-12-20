@@ -1,8 +1,8 @@
 // Draws what hosts have around the calendar: the events under the title, the master's Hosts list, whose
 // time is being added, an event's host in Settings, and (for everyone) the i that explains the page.
-import { span } from './time.js?v=20261220101825';
-import { ME, page } from './model.js?v=20261220101825';
-import { $, esc, fingers, many, phone, put } from './dom.js?v=20261220101825';
+import { span } from './time.js?v=20261220111035';
+import { ME, page } from './model.js?v=20261220111035';
+import { $, esc, fingers, many, phone, put } from './dom.js?v=20261220111035';
 
 const option = (value, text) => `<option value="${value}">${esc(text)}</option>`;
 /** Fills a drop-down and picks one, without closing it if it's open and nothing changed. */
@@ -63,7 +63,7 @@ function words() {
   if (!st.host) {
     return `<h2>${n}’s page</h2><p>Shows when ${n} can play. Everyone in this event sees who’s in.</p>${list([
       ['Add a time', phone() ? 'Pick a date, then press and hold on a time. Keep holding and drag to make it longer. Or tap a blue box, then Add.' : `Pick a date, choose Going or Maybe, then Add. Or ${touch ? 'press and hold, then drag' : 'drag'} over a time.`],
-      ['Change it', touch ? 'Press and hold the pink box, then drag it, or drag its top or bottom edge.' : 'Drag the pink box to move it, or drag its top or bottom edge.'],
+      ['Change it', touch ? 'Tap the pink box, then drag it, or drag its top or bottom edge.' : 'Drag the pink box to move it, or drag its top or bottom edge.'],
       ['Delete it', `${tap} the pink box, then Delete.`],
       ['Who’s in', `${touch ? 'Tap' : 'Point at'} a blue box to see names.`],
       ['This link', `Keep it private. Anyone who has it can change ${n}’s time.`]])}`;

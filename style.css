@@ -296,9 +296,13 @@ nav b {
 .me::after {
   opacity: 0;
 }
-.cal.pick .now .me::before,
-.cal.pick .now .me::after {
+.me.on::before,
+.me.on::after {
   opacity: 1;
+}
+.me.on,
+.ct.on {
+  touch-action: none; /* a finger on it moves it, never the page */
 }
 @media (hover:hover) {
   .me:hover::before,

@@ -1,10 +1,10 @@
 // Draws the page from the model. Nothing here changes the sign-ups or talks to the network.
-import { S, ap, clock, days, hr, iso, long, rg, runs, sh, span } from './time.js?v=20261220101825';
+import { S, ap, clock, days, hr, iso, long, rg, runs, sh, span } from './time.js?v=20261220111035';
 import {
   K, ME, O, all, can, courts, eff, four, going, groups, inR, kept, mine, need, page, past, raw, short, week7, wk,
-} from './model.js?v=20261220101825';
-import { $, esc, fingers, many, phone } from './dom.js?v=20261220101825';
-import { clearMenus, menus } from './menus.js?v=20261220101825';
+} from './model.js?v=20261220111035';
+import { $, esc, fingers, many, phone } from './dom.js?v=20261220111035';
+import { clearMenus, menus } from './menus.js?v=20261220111035';
 
 const narrow = () => innerWidth <= 1000; // the panel sits over the calendar instead of beside it
 export const crt = (n) => many(n, 'court', 'courts');
@@ -33,21 +33,23 @@ function groupBox(z, own, attrs) {
   return box(`grp${z.v === 2 ? '' : ' few'}${at.n === 1 ? ' s' : ''}`, z, push + lines(z, at.n, words), attrs(z, `${z.j} going, ${z.av} maybe`));
 }
 
-function courtBox(c, attrs) {
+function courtBox(c, attrs, open) {
   const j = going(c.d, c.a, c.b), k = need(c);
   const words = [`<b>${crt(c.n)}</b>`, ...(k > c.n ? [`<b>Need ${k}</b>`] : []), `<span>${j}${c.max ? ` of ${c.n * c.max}` : ''} going</span>`];
-  return box('ct', c, lines(c, c.b - c.a, words), attrs(c, `${crt(c.n)} reserved, ${j} going${k > c.n ? `, need ${k}` : ''}`));
+  return box(`ct${open}`, c, lines(c, c.b - c.a, words), attrs(c, `${crt(c.n)} reserved, ${j} going${k > c.n ? `, need ${k}` : ''}`));
 }
 
 function column(d) {
-  const o = O(d), own = page.ui.m === 'me' ? mine(d) : [];
+  const { ui } = page, o = O(d), own = ui.m === 'me' ? mine(d) : [];
+  // the one open in the panel: it has the grips, and a finger moves it at once
+  const open = (z) => ui.on && !ui.dayOnly && d === ui.d && z.a === ui.sel?.a && can(d) ? ' on' : '';
   const attrs = (z, what) => `data-a="${z.a}" data-b="${z.b}" tabindex="0" role="button" aria-label="${dayName(d)}, ${rg(z.a, z.b)}, ${what}"`;
   const closed = o.some(Boolean) ? runs(o.map((v) => v ? 0 : 1)).map((z) => box('shut', z, '')) : [box('shut', page.vw, 'Closed')];
   return [
     ...closed,
     ...groups(d).map((z) => groupBox(z, own, attrs)),
-    ...courts(d).map((c) => courtBox(c, attrs)),
-    ...own.map((z) => box(`me${z.v === 2 ? '' : ' a'}`, z, '', attrs(z, `${esc(myName())} is ${z.v === 2 ? 'going' : 'a maybe'}`))),
+    ...courts(d).map((c) => courtBox(c, attrs, ui.m === 'court' ? open(c) : '')),
+    ...own.map((z) => box(`me${z.v === 2 ? '' : ' a'}${open(z)}`, z, '', attrs(z, `${esc(myName())} is ${z.v === 2 ? 'going' : 'a maybe'}`))),
   ].join('');
 }
 

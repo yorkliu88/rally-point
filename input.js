@@ -1,13 +1,13 @@
 // Everything you can do: tap, drag, swipe, type, press. Each change shows at once, then is saved (sync.js).
-import { S, days, fill, iso, rg, runs, sh, unIso } from './time.js?v=20261220111902';
+import { S, days, fill, iso, rg, runs, sh, unIso } from './time.js?v=20261221055417';
 import {
   K, ME, O, can, clampD, courts, draft, eff, four, free, home, inR, kept, mine, page, plan, raw, setO, settingsOut, sg, slotsOut, wk,
-} from './model.js?v=20261220111902';
-import { save, settle } from './sync.js?v=20261220111902';
-import { $, copy, phone } from './dom.js?v=20261220111902';
-import { closeMenu, hostPicked, hostTyped, hostingButton, menu, pickPlayer } from './hosting.js?v=20261220111902';
-import { hasEvents } from './menus.js?v=20261220111902';
-import { BOX, boxAt, entry, far, hideNames, people, quiet, render, settings, showNames } from './view.js?v=20261220111902';
+} from './model.js?v=20261221055417';
+import { save, settle } from './sync.js?v=20261221055417';
+import { $, copy, phone } from './dom.js?v=20261221055417';
+import { closeMenu, hostPicked, hostTyped, hostingButton, menu, pickPlayer } from './hosting.js?v=20261221055417';
+import { hasEvents } from './menus.js?v=20261221055417';
+import { BOX, boxAt, entry, far, hideNames, people, quiet, render, settings, showNames } from './view.js?v=20261221055417';
 
 const cal = () => $('cal');
 const focus = (selector) => document.querySelector(selector)?.focus({ preventScroll: true });

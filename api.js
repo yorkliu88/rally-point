@@ -1,5 +1,5 @@
 // Talking to the database: the key in the link, one call at a time, and the live "changed" pings.
-import { DB } from './config.js?v=20261220111902';
+import { DB } from './config.js?v=20261221055417';
 
 const TOPIC = 'realtime:rally-point';
 const REFUSALS = ['link', 'sign-in', 'locked', 'past', 'closed', 'gone', 'bad'];
@@ -25,7 +25,8 @@ export async function call(fn, args) {
 
 /**
  * Listens for pings (Supabase Realtime, plain web socket). onPing: something changed.
- * onUp: the line is up, or back up, so look for what was missed.
+ * onUp: the line is up, or back up, so look for what was missed. Called again when the line says
+ * it really carries pings: after a few quiet minutes that comes a moment after "connected".
  */
 export function live(onPing, onUp) {
   let socket, beat, retry, waiting = null, ref = 0, tries = 0, over = false;
@@ -37,7 +38,7 @@ export function live(onPing, onUp) {
     waiting = null;
     const s = socket = new WebSocket(`${DB.url.replace(/^http/, 'ws')}/realtime/v1/websocket?apikey=${encodeURIComponent(DB.key)}&vsn=1.0.0`);
     s.onopen = () => {
-      send(TOPIC, 'phx_join', { config: { broadcast: { ack: false, self: false }, presence: { key: '' }, postgres_changes: [], private: false } });
+      send(TOPIC, 'phx_join', { config: { broadcast: { ack: false, self: false, replication_ready: true }, presence: { key: '' }, postgres_changes: [], private: false } });
       beat = setInterval(() => { if (waiting) return drop(s); waiting = send('phoenix', 'heartbeat', {}); }, 25000);
     };
     s.onmessage = (e) => {
@@ -46,6 +47,7 @@ export function live(onPing, onUp) {
       if (m.topic !== TOPIC) return;
       if (m.event === 'broadcast') onPing();
       else if (m.event === 'phx_reply' && m.payload?.status === 'ok') { tries = 0; onUp(); }
+      else if (m.event === 'system' && m.payload?.status === 'ok') onUp();
       else if (m.event === 'phx_error' || m.event === 'phx_close' || m.payload?.status === 'error') drop(s);
     };
     s.onclose = () => drop(s);

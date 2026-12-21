@@ -1,10 +1,10 @@
 // Draws the page from the model. Nothing here changes the sign-ups or talks to the network.
-import { S, ap, clock, days, hr, iso, long, rg, runs, sh, span } from './time.js?v=20261220111902';
+import { S, ap, clock, days, hr, iso, long, rg, runs, sh, span } from './time.js?v=20261221055417';
 import {
   K, ME, O, all, can, courts, eff, four, going, groups, inR, kept, mine, need, page, past, raw, short, week7, wk,
-} from './model.js?v=20261220111902';
-import { $, esc, fingers, many, phone } from './dom.js?v=20261220111902';
-import { clearMenus, menus } from './menus.js?v=20261220111902';
+} from './model.js?v=20261221055417';
+import { $, esc, fingers, many, phone } from './dom.js?v=20261221055417';
+import { clearMenus, menus } from './menus.js?v=20261221055417';
 
 const narrow = () => innerWidth <= 1000; // the panel sits over the calendar instead of beside it
 export const crt = (n) => many(n, 'court', 'courts');

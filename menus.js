@@ -1,8 +1,8 @@
 // Draws what hosts have around the calendar: the events under the title, the master's Hosts list, whose
 // time is being added, an event's host in Settings, and (for everyone) the i that explains the page.
-import { span } from './time.js?v=20261220111902';
-import { ME, page } from './model.js?v=20261220111902';
-import { $, esc, fingers, many, phone, put } from './dom.js?v=20261220111902';
+import { span } from './time.js?v=20261221055417';
+import { ME, page } from './model.js?v=20261221055417';
+import { $, esc, fingers, many, phone, put } from './dom.js?v=20261221055417';
 
 const option = (value, text) => `<option value="${value}">${esc(text)}</option>`;
 /** Fills a drop-down and picks one, without closing it if it's open and nothing changed. */

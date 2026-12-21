@@ -1,12 +1,12 @@
 // Start-up: who you are (the key in your link), the way in, and drawing what the database sends.
-import { call, keyFrom } from './api.js?v=20261220111902';
-import { span, unIso } from './time.js?v=20261220111902';
-import { clampD, draft, freshUi, fromState, mine, page, wk } from './model.js?v=20261220111902';
-import { start } from './sync.js?v=20261220111902';
-import { $, esc } from './dom.js?v=20261220111902';
-import { lastPicked } from './hosting.js?v=20261220111902';
-import { clear, hint, redraw, settings } from './view.js?v=20261220111902';
-import { busy, goHome, listen, show } from './input.js?v=20261220111902';
+import { call, keyFrom } from './api.js?v=20261221055417';
+import { span, unIso } from './time.js?v=20261221055417';
+import { clampD, draft, freshUi, fromState, mine, page, wk } from './model.js?v=20261221055417';
+import { start } from './sync.js?v=20261221055417';
+import { $, esc } from './dom.js?v=20261221055417';
+import { lastPicked } from './hosting.js?v=20261221055417';
+import { clear, hint, redraw, settings } from './view.js?v=20261221055417';
+import { busy, goHome, listen, show } from './input.js?v=20261221055417';
 
 // One per link, so a device can hold two hosts' links
 const SESSION = () => `rally-point-session-${key.slice(0, 8)}`;
